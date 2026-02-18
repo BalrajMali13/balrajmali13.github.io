@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balu Mali | React Developer</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- AOS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --bg: #080c14;
+      --bg2: #0d1220;
+      --bg3: #111827;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+      --accent: #38bdf8;
+      --accent2: #818cf8;
+      --accent3: #34d399;
+      --text: #e2e8f0;
+      --text-muted: #64748b;
+      --card-bg: rgba(15,23,42,0.8);
+      --nav-bg: rgba(8,12,20,0.85);
+      --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    [data-theme="light"] {
+      --bg: #f0f4ff;
+      --bg2: #e8edf8;
+      --bg3: #dde4f5;
+      --glass: rgba(255,255,255,0.6);
+      --glass-border: rgba(99,102,241,0.15);
+      --accent: #0284c7;
+      --accent2: #6366f1;
+      --accent3: #059669;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --card-bg: rgba(255,255,255,0.7);
+      --nav-bg: rgba(240,244,255,0.9);
+      --shadow: 0 8px 32px rgba(99,102,241,0.12);
+    }
+
+    /* ===== BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.4s, color 0.4s;
+      overflow-x: hidden;
+    }
+    h1,h2,h3,h4,h5 { font-family: 'Syne', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== ANIMATED BG ===== */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-mesh::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 70%);
+      top: -150px; left: -150px;
+      animation: float1 12s ease-in-out infinite;
+    }
+    .bg-mesh::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(129,140,248,0.07) 0%, transparent 70%);
+      bottom: 20%; right: -100px;
+      animation: float2 15s ease-in-out infinite;
+    }
+    .bg-orb {
+      position: fixed;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(52,211,153,0.05) 0%, transparent 70%);
+      bottom: -100px; left: 30%;
+      animation: float3 18s ease-in-out infinite;
+      pointer-events: none; z-index: 0;
+    }
+    @keyframes float1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(80px,60px) scale(1.1)} }
+    @keyframes float2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,80px) scale(1.15)} }
+    @keyframes float3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-80px)} }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      background: var(--nav-bg) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 14px 0;
+      transition: all 0.3s;
+    }
+    .navbar-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-link {
+      color: var(--text) !important;
+      font-weight: 500;
+      position: relative;
+      padding: 6px 14px !important;
+      transition: color 0.3s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%; right: 50%;
+      height: 2px;
+      background: var(--accent);
+      transition: all 0.3s;
+      border-radius: 2px;
+    }
+    .nav-link:hover::after { left: 14%; right: 14%; }
+    .nav-link:hover { color: var(--accent) !important; }
+
+    /* Theme Toggle */
+    #themeToggle {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 50px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    #themeToggle:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* ===== SECTION WRAPPER ===== */
+    section { position: relative; z-index: 1; }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 120px 0 80px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 24px;
+      backdrop-filter: blur(10px);
+    }
+    .hero-badge .dot {
+      width: 8px; height: 8px;
+      background: var(--accent3);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 8px;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      font-weight: 300;
+    }
+    #typed-text {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .cursor {
+      display: inline-block;
+      width: 3px; height: 1.1em;
+      background: var(--accent);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50%{opacity:0} }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn-primary-custom {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .btn-primary-custom:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(56,189,248,0.3);
+    }
+    .btn-outline-custom {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex; align-items: center; gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+    .btn-outline-custom:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 32px;
+      margin-top: 48px;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .hero-visual {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-avatar {
+      width: 280px; height: 280px;
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7rem;
+      animation: morphShape 8s ease-in-out infinite;
+      position: relative;
+      box-shadow: 0 0 60px rgba(56,189,248,0.2);
+    }
+    @keyframes morphShape {
+      0%,100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+      25% { border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%; }
+      50% { border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%; }
+      75% { border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%; }
+    }
+    .float-tag {
+      position: absolute;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+    .float-tag.t1 { top: 10%; left: -20%; animation: floatY 3s ease-in-out infinite; }
+    .float-tag.t2 { bottom: 10%; right: -20%; animation: floatY 3.5s ease-in-out infinite 0.5s; }
+    .float-tag.t3 { top: 45%; right: -28%; animation: floatY 4s ease-in-out infinite 1s; }
+    @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+    /* ===== SECTION TITLES ===== */
+    .section-header { text-align: center; margin-bottom: 60px; }
+    .section-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(129,140,248,0.1));
+      border: 1px solid rgba(56,189,248,0.2);
+      color: var(--accent);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+    .section-desc { color: var(--text-muted); font-size: 1.05rem; max-width: 550px; margin: 0 auto; }
+    .section-divider {
+      width: 60px; height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      margin: 16px auto 0;
+    }
+
+    /* ===== ABOUT ===== */
+    #about { padding: 100px 0; background: var(--bg2); }
+    .about-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+    }
+    .about-text {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+    .about-text strong { color: var(--text); }
+    .info-item {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+    .info-item i { color: var(--accent); width: 20px; }
+    .expertise-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .pill {
+      background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(129,140,248,0.1));
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* ===== SKILLS ===== */
+    #skills { padding: 100px 0; }
+    .skill-category { margin-bottom: 40px; }
+    .skill-cat-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .skill-cat-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--glass-border);
+    }
+    .skills-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .skill-chip {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s;
+      cursor: default;
+    }
+    .skill-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(56,189,248,0.15);
+    }
+    .skill-chip i { font-size: 1.1rem; }
+
+    /* ===== EXPERIENCE ===== */
+    #experience { padding: 100px 0; background: var(--bg2); }
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 40px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -28px; top: 6px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.2);
+    }
+    .exp-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.3s;
+    }
+    .exp-card:hover {
+      border-color: rgba(56,189,248,0.3);
+      box-shadow: 0 12px 40px rgba(56,189,248,0.08);
+      transform: translateX(4px);
+    }
+    .exp-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .exp-role {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .exp-date {
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.2);
+      color: var(--accent);
+      border-radius: 50px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .exp-company { color: var(--accent2); font-weight: 600; font-size: 0.9rem; margin-bottom: 12px; }
+    .exp-location { color: var(--text-muted); font-size: 0.85rem; }
+    .exp-project {
+      background: rgba(56,189,248,0.05);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .exp-project-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-family: 'Syne', sans-serif;
+    }
+    .exp-bullets { list-style: none; padding: 0; }
+    .exp-bullets li {
+      padding: 4px 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .exp-bullets li::before { content: '▸'; color: var(--accent); flex-shrink: 0; margin-top: 1px; }
+
+    /* ===== PROJECTS ===== */
+    #projects { padding: 100px 0; }
+    .project-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: all 0.35s;
+      cursor: pointer;
+      height: 100%;
+      position: relative;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .project-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(0,0,0,0.3); border-color: rgba(56,189,248,0.3); }
+    .project-card:hover::before { opacity: 1; }
+    .project-banner {
+      height: 180px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+      position: relative; overflow: hidden;
+    }
+    .project-body { padding: 24px; }
+    .project-tag {
+      display: inline-block;
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.2);
+      color: var(--accent);
+      border-radius: 50px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .project-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+    .project-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px; }
+    .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tech-tag {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .project-click-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 24px;
+    }
+    .project-click-hint i { color: var(--accent); }
+
+    /* ===== MODAL ===== */
+    .modal-content {
+      background: var(--bg3) !important;
+      border: 1px solid var(--glass-border) !important;
+      border-radius: 24px !important;
+      color: var(--text);
+    }
+    .modal-header { border-bottom: 1px solid var(--glass-border); }
+    .modal-footer { border-top: 1px solid var(--glass-border); }
+    .modal-title { font-family: 'Syne', sans-serif; font-weight: 700; }
+    .btn-close { filter: invert(1); opacity: 0.7; }
+    [data-theme="light"] .btn-close { filter: none; }
+    .modal-emoji { font-size: 3rem; text-align: center; margin-bottom: 16px; }
+    .modal-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2);
+      color: var(--accent); border-radius: 50px;
+      padding: 6px 14px; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    /* ===== CONTACT ===== */
+    #contact { padding: 100px 0; background: var(--bg2); }
+    .contact-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 48px 40px;
+      box-shadow: var(--shadow);
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 24px;
+    }
+    .contact-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(129,140,248,0.1));
+      border: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .contact-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px; }
+    .contact-value { font-weight: 600; font-size: 0.95rem; }
+    .contact-value a { color: var(--text); transition: color 0.3s; }
+    .contact-value a:hover { color: var(--accent); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--glass-border);
+      padding: 32px 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    footer span { color: var(--accent); }
+
+    /* ===== SCROLL TO TOP ===== */
+    #scrollTop {
+      position: fixed; bottom: 32px; right: 32px;
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      border: none; border-radius: 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: none;
+      z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    #scrollTop.show { display: flex; }
+    #scrollTop:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(56,189,248,0.4); }
+
+    /* ===== UTILS ===== */
+    .py-section { padding: 100px 0; }
+    @media (max-width: 768px) {
+      .hero-title { letter-spacing: -1px; }
+      .hero-visual { margin-top: 48px; }
+      .hero-avatar { width: 200px; height: 200px; font-size: 5rem; }
+      .float-tag.t1 { left: 0; }
+      .float-tag.t2 { right: 0; }
+      .float-tag.t3 { display: none; }
+      .contact-card { padding: 32px 24px; }
+      .about-card { padding: 28px 20px; }
+    }
+    @media (max-width: 576px) {
+      section { padding-top: 70px !important; padding-bottom: 70px !important; }
+      .hero-btns { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* Loading animation */
+    .fade-in { opacity: 0; animation: fadeIn 0.8s forwards; }
+    @keyframes fadeIn { to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="bg-orb"></div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container">
+    <a class="navbar-brand" href="#">BM</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#skills">Skills</a></li>
+        <li class="nav-item"><a class="nav-link" href="#experience">Experience</a></li>
+        <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+      </ul>
+      <button id="themeToggle" onclick="toggleTheme()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+        <span id="themeText">Light</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="hero-badge fade-in" style="animation-delay:0.1s">
+          <span class="dot"></span> Open to new opportunities
+        </div>
+        <h1 class="hero-title fade-in" style="animation-delay:0.2s">
+          Balu Mali<br>
+          <span class="gradient-text">React Developer</span>
+        </h1>
+        <p class="hero-subtitle fade-in" style="animation-delay:0.3s">
+          Building <span id="typed-text"></span><span class="cursor"></span>
+        </p>
+        <p class="hero-desc fade-in" style="animation-delay:0.4s">
+          React.js Developer with <strong>3+ years</strong> of experience crafting scalable, responsive web applications. Specialized in real-time AI voice systems, REST APIs & full-stack development.
+        </p>
+        <div class="hero-btns fade-in" style="animation-delay:0.5s">
+          <button class="btn-primary-custom" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">
+            <i class="fas fa-paper-plane"></i> Hire Me
+          </button>
+          <a class="btn-outline-custom" href="Balu_M_React_Resume__1_.pdf" download>
+            <i class="fas fa-download"></i> Download Resume
+          </a>
+        </div>
+        <div class="hero-stats fade-in" style="animation-delay:0.6s">
+          <div class="stat"><div class="stat-num">3+</div><div class="stat-label">Years Experience</div></div>
+          <div class="stat"><div class="stat-num">6+</div><div class="stat-label">Projects Built</div></div>
+          <div class="stat"><div class="stat-num">3</div><div class="stat-label">Companies</div></div>
+          <div class="stat"><div class="stat-num">AI</div><div class="stat-label">Voice Systems</div></div>
+        </div>
+      </div>
+      <div class="col-lg-5 hero-visual">
+        <div class="hero-avatar">🧑‍💻</div>
+        <div class="float-tag t1"><i class="fas fa-bolt" style="color:#f59e0b"></i> Real-Time AI</div>
+        <div class="float-tag t2"><i class="fab fa-react" style="color:#38bdf8"></i> React.js</div>
+        <div class="float-tag t3"><i class="fas fa-microphone" style="color:#34d399"></i> Voice Tech</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">Who I Am</div>
+      <h2 class="section-title">About Me</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row g-4" data-aos="fade-up" data-aos-delay="100">
+      <div class="col-lg-7">
+        <div class="about-card h-100">
+          <p class="about-text mb-4">
+            I'm a <strong>React.js Developer with 3+ years of experience</strong> building scalable, responsive web applications. I have hands-on experience integrating complex front-end features and collaborating in agile teams.
+          </p>
+          <p class="about-text mb-4">
+            Most recently, I engineered <strong>Raiya</strong> — an end-to-end real-time AI voice call assistance system using <strong>Azure Speech-to-Text, Text-to-Speech, and Azure Web PubSub</strong> for low-latency streaming. This has deepened my expertise in real-time systems and AI-integrated products.
+          </p>
+          <p class="about-text">
+            I thrive in fast-paced environments where I can solve real problems with clean code and deliver polished user experiences.
+          </p>
+          <div class="expertise-pills mt-4">
+            <span class="pill">Real-Time Systems</span>
+            <span class="pill">AI Integration</span>
+            <span class="pill">REST APIs</span>
+            <span class="pill">Agile Teams</span>
+            <span class="pill">Full-Stack</span>
+            <span class="pill">Mobile (React Native)</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="about-card h-100">
+          <h5 class="mb-20" style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:20px;">Quick Info</h5>
+          <div class="info-item"><i class="fas fa-map-marker-alt"></i> Pune, India</div>
+          <div class="info-item"><i class="fas fa-envelope"></i> balrajmali13@gmail.com</div>
+          <div class="info-item"><i class="fas fa-phone"></i> 9284647177</div>
+          <div class="info-item"><i class="fas fa-graduation-cap"></i> BCS – Solapur University</div>
+          <div class="info-item"><i class="fas fa-certificate"></i> Full Stack Java – Naresh I Technology</div>
+          <div class="info-item"><i class="fas fa-briefcase"></i> 3+ Years Experience</div>
+          <hr style="border-color:var(--glass-border);margin:20px 0">
+          <h6 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:14px;">Current Role</h6>
+          <p style="color:var(--text-muted);font-size:0.9rem">Web Developer @ <span style="color:var(--accent);font-weight:600">EarnWealth Solutions Pvt Ltd.</span> — building AI voice call systems since Sep 2024.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills -->
+<section id="skills">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">What I Know</div>
+      <h2 class="section-title">Technical Skills</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div data-aos="fade-up" data-aos-delay="100">
+      <div class="skill-cat-title"><i class="fas fa-laptop-code"></i> Frontend</div>
+      <div class="skills-grid mb-4">
+        <div class="skill-chip"><i class="fab fa-react" style="color:#38bdf8"></i> React.js</div>
+        <div class="skill-chip"><i class="fab fa-js" style="color:#f59e0b"></i> JavaScript</div>
+        <div class="skill-chip"><i class="fas fa-code" style="color:#818cf8"></i> TypeScript</div>
+        <div class="skill-chip"><i class="fas fa-mobile-alt" style="color:#34d399"></i> React Native</div>
+        <div class="skill-chip"><i class="fas fa-store" style="color:#f97316"></i> Redux</div>
+        <div class="skill-chip"><i class="fab fa-angular" style="color:#e11d48"></i> Angular</div>
+        <div class="skill-chip"><i class="fab fa-html5" style="color:#f97316"></i> HTML5</div>
+        <div class="skill-chip"><i class="fab fa-css3-alt" style="color:#38bdf8"></i> CSS3</div>
+      </div>
+
+      <div class="skill-cat-title"><i class="fas fa-palette"></i> UI Libraries</div>
+      <div class="skills-grid mb-4">
+        <div class="skill-chip"><i class="fas fa-layer-group" style="color:#818cf8"></i> MUI</div>
+        <div class="skill-chip"><i class="fab fa-bootstrap" style="color:#7c3aed"></i> Bootstrap</div>
+        <div class="skill-chip"><i class="fas fa-wind" style="color:#38bdf8"></i> Tailwind CSS</div>
+      </div>
+
+      <div class="skill-cat-title"><i class="fas fa-server"></i> Backend & APIs</div>
+      <div class="skills-grid mb-4">
+        <div class="skill-chip"><i class="fab fa-laravel" style="color:#f97316"></i> Laravel</div>
+        <div class="skill-chip"><i class="fab fa-node-js" style="color:#34d399"></i> Node.js</div>
+        <div class="skill-chip"><i class="fas fa-plug" style="color:#f59e0b"></i> REST APIs</div>
+        <div class="skill-chip"><i class="fab fa-php" style="color:#818cf8"></i> PHP</div>
+        <div class="skill-chip"><i class="fas fa-exchange-alt" style="color:#34d399"></i> Express.js</div>
+      </div>
+
+      <div class="skill-cat-title"><i class="fas fa-cloud"></i> Tools & Cloud</div>
+      <div class="skills-grid">
+        <div class="skill-chip"><i class="fab fa-git-alt" style="color:#f97316"></i> Git / GitHub</div>
+        <div class="skill-chip"><i class="fab fa-microsoft" style="color:#38bdf8"></i> Azure Speech API</div>
+        <div class="skill-chip"><i class="fas fa-broadcast-tower" style="color:#818cf8"></i> Azure Web PubSub</div>
+        <div class="skill-chip"><i class="fas fa-cogs" style="color:#f59e0b"></i> Webpack / npm</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Experience -->
+<section id="experience">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">My Journey</div>
+      <h2 class="section-title">Work Experience</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="timeline">
+
+      <!-- EarnWealth -->
+      <div class="timeline-item" data-aos="fade-right" data-aos-delay="100">
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">Web Developer</div>
+            <div class="exp-date">Sep 2024 – Present</div>
+          </div>
+          <div class="exp-company">EarnWealth Solutions Pvt Ltd. <span class="exp-location ms-2"><i class="fas fa-map-marker-alt me-1"></i>Pune</span></div>
+
+          <div class="exp-project">
+            <div class="exp-project-title">🎙️ Raiya – AI Voice Call Assistance System</div>
+            <ul class="exp-bullets">
+              <li>Engineered end-to-end real-time voice interaction system for live call flows between users and AI assistant.</li>
+              <li>Integrated Azure Real-Time Audio, Speech-to-Text, and Text-to-Speech pipelines for continuous speech recognition.</li>
+              <li>Leveraged Azure Web PubSub for high-performance, low-latency streaming and event-based communication.</li>
+              <li>Designed secure APIs and event handlers in Laravel and Node.js to orchestrate call sessions and manage audio streams.</li>
+            </ul>
+          </div>
+
+          <div class="exp-project">
+            <div class="exp-project-title">🛡️ CheckMate – Security Alert Platform</div>
+            <ul class="exp-bullets">
+              <li>Developed dual-application security management platform for Field Manager/Officer & Guard operations.</li>
+              <li>Implemented incident reporting with real-time events, media capture, and location data.</li>
+              <li>Built attendance management with shift tracking, check-in/out, and geo-fencing.</li>
+              <li>Designed patrolling system with route assignments, checkpoint scans, and compliance logging.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appzia -->
+      <div class="timeline-item" data-aos="fade-right" data-aos-delay="150">
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">ReactJS Developer</div>
+            <div class="exp-date">Aug 2023 – Jun 2024</div>
+          </div>
+          <div class="exp-company">Appzia Technologies <span class="exp-location ms-2"><i class="fas fa-map-marker-alt me-1"></i>Pune</span></div>
+
+          <div class="exp-project">
+            <div class="exp-project-title">🎓 Unicircle – Community Web Application</div>
+            <ul class="exp-bullets">
+              <li>Developed dynamic community platform for educational institutions with university, college, and student profile modules.</li>
+              <li>Built admin features for events, news, polls, and user permissions.</li>
+              <li>Integrated React.js with PHP and Express.js APIs; maintained workflows using Git/GitHub.</li>
+            </ul>
+          </div>
+
+          <div class="exp-project">
+            <div class="exp-project-title">🛒 Barter – Goods & Services Marketplace</div>
+            <ul class="exp-bullets">
+              <li>Developed online marketplace enabling users to buy, sell, and exchange items through a barter system.</li>
+              <li>Designed and implemented Admin Panel for managing users, listings, categories, and transactions.</li>
+              <li>Built and integrated REST APIs for product listings, barter requests, and user management.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Itorix -->
+      <div class="timeline-item" data-aos="fade-right" data-aos-delay="200">
+        <div class="exp-card">
+          <div class="exp-header">
+            <div class="exp-role">ReactJS Developer</div>
+            <div class="exp-date">Apr 2022 – Jul 2023</div>
+          </div>
+          <div class="exp-company">Itorix Infotech LLP <span class="exp-location ms-2"><i class="fas fa-map-marker-alt me-1"></i>Pune</span></div>
+
+          <div class="exp-project">
+            <div class="exp-project-title">🏠 Property Nexus – Real Estate Platform</div>
+            <ul class="exp-bullets">
+              <li>Developed comprehensive real estate platform for buying, selling, and renting — residential, commercial, PG, land & plots.</li>
+              <li>Implemented advanced property listing, search filters by location, budget, type, and amenities.</li>
+              <li>Built intuitive modules for property posting with image uploads and listing management.</li>
+              <li>Identified web-based user interactions and developed responsive UI components using React concepts.</li>
+            </ul>
+          </div>
+
+          <div class="exp-project">
+            <div class="exp-project-title">⚽ MMG Sport – Web Developer (Internship)</div>
+            <ul class="exp-bullets">
+              <li>Developed features for users to purchase sports equipment and request coaching from academies.</li>
+              <li>Built platform modules for academies/coaches to manage classes and schedules.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Projects -->
+<section id="projects">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">What I've Built</div>
+      <h2 class="section-title">Featured Projects</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="row g-4">
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="project-card" onclick="openModal('raiya')">
+          <div class="project-banner" style="background:linear-gradient(135deg,rgba(56,189,248,0.15),rgba(129,140,248,0.15))">🎙️</div>
+          <div class="project-body">
+            <div class="project-tag">AI · Real-Time</div>
+            <div class="project-title">Raiya – AI Voice Assistant</div>
+            <p class="project-desc">End-to-end real-time voice interaction system powering live AI call flows using Azure AI services and low-latency streaming infrastructure.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React.js</span>
+              <span class="tech-tag">Azure STT/TTS</span>
+              <span class="tech-tag">Web PubSub</span>
+              <span class="tech-tag">Laravel</span>
+              <span class="tech-tag">Node.js</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="150">
+        <div class="project-card" onclick="openModal('checkmate')">
+          <div class="project-banner" style="background:linear-gradient(135deg,rgba(52,211,153,0.15),rgba(16,185,129,0.1))">🛡️</div>
+          <div class="project-body">
+            <div class="project-tag">Security · Mobile</div>
+            <div class="project-title">CheckMate – Security Alert</div>
+            <p class="project-desc">Dual-application security platform for guard management, incident reporting, attendance tracking, and geo-fenced patrol monitoring.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React Native</span>
+              <span class="tech-tag">Laravel APIs</span>
+              <span class="tech-tag">Geo-fencing</span>
+              <span class="tech-tag">Redux</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="project-card" onclick="openModal('propertynexus')">
+          <div class="project-banner" style="background:linear-gradient(135deg,rgba(249,115,22,0.12),rgba(245,158,11,0.1))">🏠</div>
+          <div class="project-body">
+            <div class="project-tag">Real Estate · Full-Stack</div>
+            <div class="project-title">Property Nexus</div>
+            <p class="project-desc">Comprehensive real estate platform for buying, selling, and renting with advanced filters, image uploads, and intuitive listing management.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React.js</span>
+              <span class="tech-tag">Redux</span>
+              <span class="tech-tag">REST API</span>
+              <span class="tech-tag">Bootstrap</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="250">
+        <div class="project-card" onclick="openModal('unicircle')">
+          <div class="project-banner" style="background:linear-gradient(135deg,rgba(129,140,248,0.15),rgba(99,102,241,0.1))">🎓</div>
+          <div class="project-body">
+            <div class="project-tag">Education · Community</div>
+            <div class="project-title">Unicircle</div>
+            <p class="project-desc">Dynamic educational community platform with modules for universities, colleges, events, news, polls, student profiles, and admin controls.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React.js</span>
+              <span class="tech-tag">PHP</span>
+              <span class="tech-tag">Express.js</span>
+              <span class="tech-tag">GitHub</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="300">
+        <div class="project-card" onclick="openModal('barter')">
+          <div class="project-banner" style="background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(245,158,11,0.08))">🛒</div>
+          <div class="project-body">
+            <div class="project-tag">Marketplace · E-Commerce</div>
+            <div class="project-title">Barter Marketplace</div>
+            <p class="project-desc">Online marketplace allowing users to buy, sell, and barter used goods with admin panel, REST APIs, and full transaction management.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React.js</span>
+              <span class="tech-tag">REST API</span>
+              <span class="tech-tag">Admin Panel</span>
+              <span class="tech-tag">Redux</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" data-aos="fade-up" data-aos-delay="350">
+        <div class="project-card" onclick="openModal('mmgsport')">
+          <div class="project-banner" style="background:linear-gradient(135deg,rgba(239,68,68,0.12),rgba(220,38,38,0.08))">⚽</div>
+          <div class="project-body">
+            <div class="project-tag">Sports · E-Commerce</div>
+            <div class="project-title">MMG Sport</div>
+            <p class="project-desc">Sports equipment e-commerce and academy coaching booking platform with class scheduling and manage tools for coaches.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React.js</span>
+              <span class="tech-tag">REST API</span>
+              <span class="tech-tag">Scheduling</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <p class="project-click-hint mt-4"><i class="fas fa-hand-pointer me-1"></i> Click any card for more details</p>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header" data-aos="fade-up">
+      <div class="section-tag">Get In Touch</div>
+      <h2 class="section-title">Contact Me</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-8" data-aos="fade-up" data-aos-delay="100">
+        <div class="contact-card text-center">
+          <p style="color:var(--text-muted);font-size:1.05rem;max-width:480px;margin:0 auto 40px">
+            I'm currently open to new opportunities. Whether it's a full-time role, freelance project, or just a chat — my inbox is always open!
+          </p>
+          <div class="row g-4 text-start">
+            <div class="col-md-6">
+              <div class="contact-item">
+                <div class="contact-icon"><i class="fas fa-envelope"></i></div>
+                <div>
+                  <div class="contact-label">Email</div>
+                  <div class="contact-value"><a href="mailto:balrajmali13@gmail.com">balrajmali13@gmail.com</a></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="contact-item">
+                <div class="contact-icon"><i class="fas fa-phone"></i></div>
+                <div>
+                  <div class="contact-label">Phone</div>
+                  <div class="contact-value"><a href="tel:9284647177">9284647177</a></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="contact-item">
+                <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <div>
+                  <div class="contact-label">Location</div>
+                  <div class="contact-value">Pune, Maharashtra, India</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="contact-item">
+                <div class="contact-icon"><i class="fas fa-briefcase"></i></div>
+                <div>
+                  <div class="contact-label">Availability</div>
+                  <div class="contact-value" style="color:var(--accent3)">Open to Opportunities</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-2">
+            <a href="mailto:balrajmali13@gmail.com" class="btn-primary-custom" style="display:inline-flex">
+              <i class="fas fa-envelope"></i> Send Me an Email
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>© 2026 <span>Balu Mali</span> · React Developer · Pune, India</p>
+  <p style="margin-top:8px;font-size:0.8rem">Built with ❤️ using HTML, CSS & Bootstrap</p>
+</footer>
+
+<!-- Scroll To Top -->
+<button id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="fas fa-chevron-up"></i>
+</button>
+
+<!-- Project Modals Data -->
+<div id="projectModals"></div>
+
+<!-- Bootstrap Modal Template -->
+<div class="modal fade" id="projectModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitle">Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline-custom" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+// ===== AOS =====
+AOS.init({ duration: 700, once: true, offset: 60 });
+
+// ===== TYPED TEXT =====
+const phrases = [
+  'Real-Time AI Systems',
+  'Responsive Web Apps',
+  'Voice AI Interfaces',
+  'Scalable React Apps',
+  'REST API Integrations'
+];
+let phraseIdx = 0, charIdx = 0, deleting = false;
+const typedEl = document.getElementById('typed-text');
+function type() {
+  const phrase = phrases[phraseIdx];
+  if (!deleting) {
+    typedEl.textContent = phrase.slice(0, ++charIdx);
+    if (charIdx === phrase.length) { deleting = true; setTimeout(type, 1800); return; }
+  } else {
+    typedEl.textContent = phrase.slice(0, --charIdx);
+    if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; }
+  }
+  setTimeout(type, deleting ? 60 : 90);
+}
+type();
+
+// ===== THEME TOGGLE =====
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeIcon').className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+  document.getElementById('themeText').textContent = isDark ? 'Dark' : 'Light';
+}
+
+// ===== SCROLL TO TOP =====
+const scrollBtn = document.getElementById('scrollTop');
+window.addEventListener('scroll', () => {
+  scrollBtn.classList.toggle('show', window.scrollY > 400);
+});
+
+// ===== PROJECT MODAL DATA =====
+const projects = {
+  raiya: {
+    emoji: '🎙️',
+    title: 'Raiya – AI Voice Call Assistance System',
+    tag: 'AI · Real-Time · Voice',
+    color: '#38bdf8',
+    company: 'EarnWealth Solutions Pvt Ltd.',
+    period: 'Sep 2024 – Present',
+    description: 'An end-to-end real-time AI voice interaction system that powers live call flows between users and an intelligent AI assistant. This was a highly complex engineering challenge involving low-latency audio streaming and AI integration.',
+    highlights: [
+      'Engineered real-time voice interaction supporting live call flows between users and AI assistant',
+      'Integrated Azure Real-Time Audio, Speech-to-Text, and Text-to-Speech pipelines',
+      'Leveraged Azure Web PubSub for high-performance, low-latency streaming',
+      'Designed secure APIs in Laravel and Node.js for call session orchestration',
+      'Achieved sub-200ms latency for real-time voice responses'
+    ],
+    tech: ['React.js', 'Azure Speech-to-Text', 'Azure Text-to-Speech', 'Azure Web PubSub', 'Laravel', 'Node.js', 'WebSocket']
+  },
+  checkmate: {
+    emoji: '🛡️',
+    title: 'CheckMate – Security Alert Platform',
+    tag: 'Security · Mobile · SaaS',
+    color: '#34d399',
+    company: 'EarnWealth Solutions Pvt Ltd.',
+    period: 'Sep 2024 – Present',
+    description: 'A comprehensive dual-application security management platform serving both Field Managers and Security Guards, streamlining daily operations and workforce monitoring across security teams.',
+    highlights: [
+      'Dual-application system for Field Manager/Officer and Guard roles',
+      'Real-time incident reporting with media capture, descriptions, and live location data',
+      'Attendance management with shift tracking, check-in/out, and geo-fencing',
+      'Patrol system with route assignments, checkpoint QR/NFC scans, and compliance logging',
+      'Live monitoring dashboard for management visibility'
+    ],
+    tech: ['React Native', 'Redux', 'Laravel APIs', 'Geo-fencing', 'GPS Tracking', 'REST API']
+  },
+  propertynexus: {
+    emoji: '🏠',
+    title: 'Property Nexus – Real Estate Platform',
+    tag: 'Real Estate · Full-Stack',
+    color: '#f97316',
+    company: 'Itorix Infotech LLP',
+    period: 'Apr 2022 – Jul 2023',
+    description: 'A comprehensive real estate marketplace enabling users to explore, list, buy, sell, and rent properties including residential homes, commercial spaces, PG accommodations, land, and plots.',
+    highlights: [
+      'Full property lifecycle — buy, sell, rent for residential, commercial & PG',
+      'Advanced search filters by location, budget, property type, and amenities',
+      'Intuitive property posting with multi-image upload and listing management',
+      'Responsive UI components built using React.js & Redux workflows',
+      'Collaborated with backend team on API design and integration'
+    ],
+    tech: ['React.js', 'Redux', 'JavaScript', 'Bootstrap', 'REST API', 'Git']
+  },
+  unicircle: {
+    emoji: '🎓',
+    title: 'Unicircle – Educational Community Platform',
+    tag: 'Education · Community · Admin',
+    color: '#818cf8',
+    company: 'Appzia Technologies',
+    period: 'Aug 2023 – Jun 2024',
+    description: 'A dynamic community web application built for educational institutions, supporting multiple stakeholders including universities, colleges, administrators, and students in one cohesive platform.',
+    highlights: [
+      'Modules for universities, colleges, class management, and student profiles',
+      'Admin dashboard for events, news posts, polls, and user permissions',
+      'Smooth communication tools and notification systems',
+      'React.js integrated with PHP and Express.js backend APIs',
+      'Development workflow maintained with Git and GitHub best practices'
+    ],
+    tech: ['React.js', 'PHP', 'Express.js', 'JavaScript', 'Bootstrap', 'Git/GitHub']
+  },
+  barter: {
+    emoji: '🛒',
+    title: 'Barter – Goods & Services Marketplace',
+    tag: 'Marketplace · E-Commerce',
+    color: '#f59e0b',
+    company: 'Appzia Technologies',
+    period: 'Aug 2023 – Jun 2024',
+    description: 'A unique online marketplace that enables users to buy, sell, and barter used goods and services, complete with a full-featured admin panel and RESTful API backend.',
+    highlights: [
+      'Built-in barter/exchange system between interested parties',
+      'Admin Panel for managing users, listings, categories, and workflows',
+      'REST APIs for product listings, barter requests, and user management',
+      'Full transaction lifecycle management',
+      'Responsive UI for seamless mobile and desktop experience'
+    ],
+    tech: ['React.js', 'Redux', 'REST API', 'Admin Panel', 'JavaScript', 'Bootstrap']
+  },
+  mmgsport: {
+    emoji: '⚽',
+    title: 'MMG Sport – Sports Platform',
+    tag: 'Sports · E-Commerce · Internship',
+    color: '#ef4444',
+    company: 'Itorix Infotech LLP (Internship)',
+    period: '2022',
+    description: 'A sports-focused platform where users can purchase sports equipment and book coaching sessions from registered academies, with full schedule management for coaches.',
+    highlights: [
+      'Equipment purchasing with product catalog and checkout flow',
+      'Coaching request system connecting users with academies',
+      'Academy/coach dashboard for managing classes and schedules',
+      'Responsive design for both mobile and desktop',
+      'Internship project contributing to a live product'
+    ],
+    tech: ['React.js', 'REST API', 'JavaScript', 'Bootstrap', 'Git']
+  }
+};
+
+function openModal(key) {
+  const p = projects[key];
+  if (!p) return;
+  document.getElementById('modalTitle').textContent = p.title;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-emoji">${p.emoji}</div>
+    <div class="modal-badge" style="border-color:${p.color}20;background:${p.color}10;color:${p.color}">
+      <i class="fas fa-tag"></i> ${p.tag}
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;font-size:0.85rem;color:var(--text-muted)">
+      <span><i class="fas fa-building me-1" style="color:var(--accent)"></i>${p.company}</span>
+      <span><i class="fas fa-calendar me-1" style="color:var(--accent2)"></i>${p.period}</span>
+    </div>
+    <p style="color:var(--text-muted);line-height:1.7;margin-bottom:20px">${p.description}</p>
+    <h6 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px">Key Highlights</h6>
+    <ul style="list-style:none;padding:0;margin-bottom:20px">
+      ${p.highlights.map(h => `<li style="padding:6px 0;color:var(--text-muted);font-size:0.9rem;display:flex;gap:8px;align-items:flex-start"><span style="color:${p.color};flex-shrink:0">▸</span>${h}</li>`).join('')}
+    </ul>
+    <h6 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px">Tech Stack</h6>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      ${p.tech.map(t => `<span style="background:${p.color}10;border:1px solid ${p.color}30;color:${p.color};border-radius:8px;padding:5px 12px;font-size:0.82rem;font-weight:600">${t}</span>`).join('')}
+    </div>
+  `;
+  new bootstrap.Modal(document.getElementById('projectModal')).show();
+}
+</script>
+</body>
+</html>
